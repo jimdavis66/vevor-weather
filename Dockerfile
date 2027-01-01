@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM dhi.io/python:3.14-dev@sha256:b4b5ea6a19c0d92dd737ba2dacb92bc0c2650b771f58864def15ae977716f4ad AS builder
+FROM dhi.io/python:3.15-dev@sha256:7de97033c82e206e3fade055150ca6b081d12efe21f2725bdbd7918c76611944 AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-FROM dhi.io/python:3.14@sha256:9566f423e8bfeec5f2acd3bda4e9040a397431e1d8b90210252bc85e4eb2b04a
+FROM dhi.io/python:3.15@sha256:b4f7d664c50bffe12d36d597ad8e8ac4e61c51926236b2cfa3a8a6d8e4bdf789
 
 WORKDIR /app
 
