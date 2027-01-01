@@ -78,9 +78,27 @@ jobs:
           python -m pip install -r requirements/requirements.txt -r requirements/dev.txt
           pytest
 
+  release-please:
+    name: Release Please
+    # Keeps the release PR up to date; merging it creates the tag and GitHub release.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # Creates release tags and GitHub releases.
+      issues: write # Labels the release PR.
+      pull-requests: write # Opens and updates the release PR.
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+
   build-and-push:
     name: Build and Publish
-    needs: [lint, test]
+    needs: [lint, test, release-please]
     # Manual runs on other refs validate code but cannot publish.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -121,6 +139,8 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=ref,event=branch
             type=sha,format=short
+            type=semver,pattern={{version}},value=${{ needs.release-please.outputs.version }},enable=${{ needs.release-please.outputs.release_created == 'true' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release-please.outputs.version }},enable=${{ needs.release-please.outputs.release_created == 'true' }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
