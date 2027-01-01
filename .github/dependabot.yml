@@ -1,14 +1,36 @@
 version: 2
+registries:
+  dhi:
+    type: docker-registry
+    url: dhi.io
+    username: ${{secrets.DHI_USERNAME}}
+    password: ${{secrets.DHI_PASSWORD}}
 updates:
+  # "deps:" commits change the image, so release-please cuts a patch release for them.
   - package-ecosystem: pip
     directory: "/requirements"
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: deps
+  - package-ecosystem: docker
+    directory: "/"
+    registries:
+      - dhi
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+  # "ci:" commits don't change the image, so they never trigger a release.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: daily
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: ci
