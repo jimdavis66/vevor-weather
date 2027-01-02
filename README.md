@@ -20,6 +20,12 @@ This is a lightweight Python web application that acts as a proxy between a Vevo
    ```bash
    pip install -r requirements/requirements.txt
    ```
+   The `.txt` files are hash-locked and generated. To change a dependency, edit `requirements/requirements.in` (or `dev.in`), then regenerate both locks:
+   ```bash
+   cd requirements
+   pip-compile --allow-unsafe --generate-hashes --strip-extras requirements.in -o requirements.txt
+   pip-compile --allow-unsafe --generate-hashes --strip-extras dev.in -o dev.txt
+   ```
 4. Set environment variables (see below)
 5. Run the app:
    ```bash
